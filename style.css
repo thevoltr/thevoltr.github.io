@@ -25,9 +25,9 @@
   --line: #1c2236;
   --text: #e9ecf5;
   --dim: #8a93ad;
-  --cyan: #7fe7ff;
-  --violet: #a98bff;
-  --pink: #ff7ab8;
+  --green: #1E9C28;
+  --green2: #4DDB82;
+  --teal: #25B8AA;
 }
 
 * { box-sizing: border-box; }
@@ -70,7 +70,7 @@ header {
 .spark {
   width: 34px;
   height: 34px;
-  fill: var(--cyan);
+  fill: var(--green);
   filter: drop-shadow(0 0 10px #7fe7ffaa);
   animation: flicker 4s infinite;
 }
@@ -88,7 +88,7 @@ h1 {
   font-size: clamp(48px, 10vw, 80px);
   letter-spacing: 0;
   margin: 0;
-  background: linear-gradient(90deg, var(--cyan), var(--violet) 60%, var(--pink));
+  background: linear-gradient(90deg, var(--green), var(--green2) 60%, var(--teal));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -139,7 +139,7 @@ h1 {
   border-radius: 10px;
   padding: 8px 16px;
   font: 400 15px "Lilita One", system-ui, sans-serif;
-  background: linear-gradient(90deg, var(--cyan), var(--violet));
+  background: linear-gradient(90deg, var(--green), var(--green2));
   color: #0a0d16;
   cursor: pointer;
 }
@@ -195,7 +195,7 @@ h1 {
 
 .tag {
   font-family: "Lilita One", system-ui, sans-serif;
-  color: var(--cyan);
+  color: var(--green);
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -246,7 +246,7 @@ h1 {
   letter-spacing: 1.5px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--pink);
+  background: var(--teal);
   color: #1a0710;
   box-shadow: 0 0 18px #ff7ab899;
 }
