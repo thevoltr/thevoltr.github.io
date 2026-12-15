@@ -26,7 +26,8 @@
   --text: #e9ecf5;
   --dim: #8a93ad;
   --gold: #D1B836;
-  --grn: #4DDB82;
+  --gold2: #b8c94a;
+  --grn: #7fcf7a;
   --teal: #25B8AA;
 }
 
@@ -71,7 +72,7 @@ header {
   width: 34px;
   height: 34px;
   fill: var(--gold);
-  filter: drop-shadow(0 0 10px #7fe7ffaa);
+  filter: drop-shadow(0 0 10px #d1b83699);
   animation: flicker 4s infinite;
 }
 
@@ -88,11 +89,23 @@ h1 {
   font-size: clamp(48px, 10vw, 80px);
   letter-spacing: 0;
   margin: 0;
-  background: linear-gradient(90deg, var(--gold), var(--gold2) 60%, var(--teal));
+  display: inline-flex;
+  user-select: none;
+}
+
+h1 .ch {
+  display: inline-block;
+  background: linear-gradient(100deg, #e8c547, #f3e08a 30%, #b8c94a 55%, #7fcf7a 80%, #e8c547);
+  background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: shine 6s linear infinite;
+  filter: drop-shadow(0 0 14px #c9c24a33);
+  will-change: transform;
 }
+
+@keyframes shine { to { background-position: -300% 0; } }
 
 .sub {
   color: var(--dim);
@@ -139,7 +152,7 @@ h1 {
   border-radius: 10px;
   padding: 8px 16px;
   font: 400 15px "Lilita One", system-ui, sans-serif;
-  background: linear-gradient(90deg, var(--gold), var(--gold2));
+  background: linear-gradient(90deg, var(--gold), var(--grn));
   color: #0a0d16;
   cursor: pointer;
 }
@@ -174,13 +187,54 @@ h1 {
 .card:hover {
   transform: translateY(-4px);
   border-color: #2e3757;
-  box-shadow: 0 16px 40px #0008, 0 0 0 1px #7fe7ff22;
+  box-shadow: 0 16px 40px #0008, 0 0 0 1px #d1b83633;
 }
 
 .thumb {
+  position: relative;
   aspect-ratio: 16 / 10;
-  background: #10162a center / cover no-repeat;
   border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px;
+  overflow: hidden;
+  background: var(--tg);
+}
+
+.thumb::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle at 30% 30%, #ffffff22, transparent 40%), radial-gradient(circle at 80% 70%, #00000033, transparent 45%);
+  transition: transform .6s;
+}
+
+.card:hover .thumb::before { transform: translate(6%, 4%) rotate(8deg); }
+
+.thumb b {
+  position: relative;
+  font: 400 clamp(26px, 4vw, 34px) / 1 "Lilita One", system-ui, sans-serif;
+  color: #0c1208;
+  text-shadow: 0 2px 0 #ffffff44;
+}
+
+.thumb i {
+  position: relative;
+  font-style: normal;
+  font: 400 11px "Lilita One", system-ui, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #0c1208aa;
+  margin-bottom: 6px;
+}
+
+.thumb .glyph {
+  position: absolute;
+  right: 14px;
+  top: 8px;
+  font-size: 46px;
+  opacity: .35;
 }
 
 .body { padding: 14px 16px 16px; }
@@ -215,7 +269,7 @@ h1 {
 }
 
 .card.secret {
-  border-color: #ff7ab855;
+  border-color: #d1b83666;
   animation: appear .7s cubic-bezier(.2, 1.3, .4, 1) both;
 }
 
@@ -225,7 +279,7 @@ h1 {
   inset: -1px;
   border-radius: 18px;
   pointer-events: none;
-  box-shadow: 0 0 0 1px #ff7ab866, 0 0 30px #ff7ab833;
+  box-shadow: 0 0 0 1px #d1b83688, 0 0 30px #d1b83633;
   animation: pulse 2.4s ease-in-out infinite;
 }
 
@@ -234,7 +288,7 @@ h1 {
 }
 
 @keyframes pulse {
-  50% { box-shadow: 0 0 0 1px #ff7ab8aa, 0 0 46px #ff7ab855; }
+  50% { box-shadow: 0 0 0 1px #d1b836cc, 0 0 46px #d1b83666; }
 }
 
 .new {
@@ -246,9 +300,9 @@ h1 {
   letter-spacing: 1.5px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--teal);
-  color: #1a0710;
-  box-shadow: 0 0 18px #ff7ab899;
+  background: linear-gradient(90deg, var(--gold), var(--grn));
+  color: #10140a;
+  box-shadow: 0 0 18px #7fcf7a99;
 }
 
 footer {
@@ -256,4 +310,64 @@ footer {
   color: #4d5672;
   font-size: 12px;
   margin-top: 48px;
+}
+.bub {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font: 400 13px "Lilita One", system-ui, sans-serif;
+  color: #d8e6a8;
+  background: radial-gradient(circle at 30% 25%, #ffffff22, #b8c94a14 60%);
+  border: 1px solid #c9d46a33;
+  box-shadow: inset 0 0 12px #ffffff10;
+  opacity: .55;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+#tune {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#tune button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #d1b83666;
+  background: radial-gradient(circle at 30% 30%, #2a3214, #10140a);
+  color: var(--gold);
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 0 18px #d1b83633;
+  animation: bob 3s ease-in-out infinite;
+}
+
+#tune.on button { color: var(--grn); }
+
+@keyframes bob { 50% { transform: translateY(-4px); } }
+
+#tune .player {
+  width: min(320px, 80vw);
+  display: none;
+}
+
+#tune.on .player { display: block; }
+
+#tune iframe {
+  display: block;
+  width: 100%;
+  height: 80px;
+  border: 0;
+  border-radius: 12px;
 }
