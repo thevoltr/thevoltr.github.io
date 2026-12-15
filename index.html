@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>currents</title>
+<meta name="description" content="things i make, collected over time.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="spark" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+      <h1>currents</h1>
+    </div>
+    <p class="sub">things i make, collected over time. <span>by volt</span></p>
+    <form id="keyform" autocomplete="off">
+      <input id="key" type="password" placeholder="have a key?" aria-label="key">
+      <button type="submit">unlock</button>
+    </form>
+    <p id="keymsg" aria-live="polite"></p>
+  </header>
+
+  <section id="unlocked" class="grid"></section>
+  <section id="public" class="grid"></section>
+
+  <footer>made by hand, mostly at night.</footer>
+</main>
+<script src="projects.js"></script>
+<script src="locked.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

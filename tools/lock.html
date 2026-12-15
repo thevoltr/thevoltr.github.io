@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lock tool</title>
+<style>
+  body { background: #07090f; color: #e9ecf5; font-family: system-ui, sans-serif; max-width: 580px; margin: 40px auto; padding: 0 16px 60px; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin: 36px 0 4px; color: #7fe7ff; }
+  label { display: block; font-size: 13px; color: #8a93ad; margin: 12px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; background: #0e1220; border: 1px solid #1c2236; color: #e9ecf5; border-radius: 10px; padding: 10px; font: inherit; }
+  button { margin-top: 16px; padding: 10px 18px; border: 0; border-radius: 10px; background: #7fe7ff; color: #07090f; font-weight: 700; cursor: pointer; }
+  textarea.out { margin-top: 16px; height: 110px; font-family: monospace; font-size: 12px; }
+  p { color: #8a93ad; font-size: 14px; line-height: 1.5; }
+  .box { border: 1px solid #1c2236; border-radius: 14px; padding: 4px 18px 20px; margin-top: 16px; }
+</style>
+</head>
+<body>
+  <h1>lock tool</h1>
+  <p>Everything here runs only on your computer. Nothing is uploaded anywhere. Use the same password in both steps.</p>
+  <label>password</label><input id="pw">
+
+  <div class="box">
+    <h2>step 1: lock the project itself</h2>
+    <p>Pick the project's single .html file. You'll get a new <b>index.html</b> that only opens with the password. Put it in a new folder with a random name inside <b>projects/</b>, e.g. projects/<span id="slug"></span>/</p>
+    <input id="file" type="file" accept=".html,.htm">
+    <button id="lockfile">lock file and download</button>
+  </div>
+
+  <div class="box">
+    <h2>step 2: make its hidden card</h2>
+    <label>title</label><input id="title">
+    <label>description</label><textarea id="desc" rows="2"></textarea>
+    <label>date (YYYY-MM-DD)</label><input id="date">
+    <label>tag (web app, video, gift...)</label><input id="tag">
+    <label>link (the folder from step 1, e.g. projects/abc123def456/)</label><input id="link">
+    <label>thumbnail picture (optional, gets hidden inside the card)</label><input id="thumb" type="file" accept="image/*">
+    <button id="lockcard">make card</button>
+    <p>Copy the result into <b>locked.js</b>, between the [ ] brackets, with a comma after it.</p>
+    <textarea class="out" id="out" readonly placeholder="result appears here"></textarea>
+  </div>
+<script>
+const TEMPLATE = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>locked<\/title>\n<style>\n  html, body { margin: 0; height: 100%; background: #07090f; color: #e9ecf5; font-family: system-ui, sans-serif; }\n  body { display: flex; align-items: center; justify-content: center; }\n  form { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px; }\n  .lock { font-size: 34px; }\n  p { margin: 0; color: #8a93ad; font-size: 14px; }\n  .row { display: flex; gap: 8px; padding: 6px; border: 1px solid #1c2236; border-radius: 14px; background: #0b0f1a; }\n  input { width: min(220px, 55vw); background: transparent; border: 0; outline: 0; color: #e9ecf5; font: inherit; padding: 8px 10px; }\n  button { border: 0; border-radius: 10px; padding: 8px 16px; font-weight: 700; background: linear-gradient(90deg, #7fe7ff, #a98bff); color: #0a0d16; cursor: pointer; }\n  #msg { min-height: 18px; font-size: 13px; color: #ff7ab8; }\n  .shake { animation: shake .4s; }\n  @keyframes shake { 25% { transform: translateX(-8px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-3px); } }\n<\/style>\n<\/head>\n<body>\n<form id=\"f\" autocomplete=\"off\">\n  <div class=\"lock\">\ud83d\udd12<\/div>\n  <p>this one needs a key.<\/p>\n  <div class=\"row\"><input id=\"k\" type=\"password\" placeholder=\"key\" aria-label=\"key\"><button>open<\/button><\/div>\n  <div id=\"msg\"><\/div>\n<\/form>\n<script>\nconst PAYLOAD = __PAYLOAD__;\nconst fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));\nasync function open(pw) {\n  const base = await crypto.subtle.importKey(\"raw\", new TextEncoder().encode(pw), \"PBKDF2\", false, [\"deriveKey\"]);\n  const key = await crypto.subtle.deriveKey({ name: \"PBKDF2\", salt: fromB64(PAYLOAD.s), iterations: 150000, hash: \"SHA-256\" }, base, { name: \"AES-GCM\", length: 256 }, false, [\"decrypt\"]);\n  const html = new TextDecoder().decode(await crypto.subtle.decrypt({ name: \"AES-GCM\", iv: fromB64(PAYLOAD.i) }, key, fromB64(PAYLOAD.d)));\n  try {\n    const keys = JSON.parse(localStorage.getItem(\"currents-keys\") || \"[]\");\n    if (!keys.includes(pw)) { keys.push(pw); localStorage.setItem(\"currents-keys\", JSON.stringify(keys)); }\n  } catch (e) {}\n  document.open();\n  document.write(html);\n  document.close();\n}\n(async () => {\n  let keys = [];\n  try { keys = JSON.parse(localStorage.getItem(\"currents-keys\") || \"[]\"); } catch (e) {}\n  for (const k of keys) { try { await open(k); return; } catch (e) {} }\n})();\ndocument.getElementById(\"f\").addEventListener(\"submit\", async (e) => {\n  e.preventDefault();\n  const pw = document.getElementById(\"k\").value.trim();\n  if (!pw) return;\n  document.getElementById(\"msg\").textContent = \"\";\n  try { await open(pw); } catch (err) {\n    document.getElementById(\"msg\").textContent = \"wrong key.\";\n    const f = document.getElementById(\"f\"); f.classList.remove(\"shake\"); void f.offsetWidth; f.classList.add(\"shake\");\n  }\n});\n<\/script>\n<\/body>\n<\/html>\n";
+const toB64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); return btoa(s); };
+const v = (id) => document.getElementById(id).value.trim();
+document.getElementById("date").value = new Date().toISOString().slice(0, 10);
+const slug = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, "0")).join("");
+document.getElementById("slug").textContent = slug;
+document.getElementById("link").value = "projects/" + slug + "/";
+
+async function encrypt(pw, bytes) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+  const data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, bytes));
+  return { s: toB64(salt), i: toB64(iv), d: toB64(data) };
+}
+
+function readFile(input, asDataURL) {
+  return new Promise((res) => {
+    const f = input.files[0];
+    if (!f) return res(null);
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    asDataURL ? r.readAsDataURL(f) : r.readAsArrayBuffer(f);
+  });
+}
+
+document.getElementById("lockfile").onclick = async () => {
+  const pw = v("pw");
+  if (!pw) return alert("add a password first");
+  const buf = await readFile(document.getElementById("file"), false);
+  if (!buf) return alert("pick an .html file first");
+  const payload = await encrypt(pw, new Uint8Array(buf));
+  const html = TEMPLATE.replace("__PAYLOAD__", JSON.stringify(payload));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = "index.html";
+  a.click();
+};
+
+document.getElementById("lockcard").onclick = async () => {
+  const pw = v("pw");
+  if (!pw) return alert("add a password first");
+  const thumb = await readFile(document.getElementById("thumb"), true);
+  const entry = { title: v("title"), desc: v("desc"), date: v("date"), tag: v("tag"), link: v("link"), thumb: thumb || "" };
+  const enc = await encrypt(pw, new TextEncoder().encode(JSON.stringify(entry)));
+  document.getElementById("out").value = JSON.stringify(enc);
+};
+</script>
+</body>
+</html>
